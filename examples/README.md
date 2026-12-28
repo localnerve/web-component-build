@@ -1,6 +1,6 @@
 # Examples
 
-Interactive examples for building web components with `@localnerve/web-component-build` (v4). Each subdirectory is self-contained: input fixtures, a `build.mjs` script, and its own README. Run any example from the repo root:
+Interactive examples for building web components with `@localnerve/web-component-build` (v5). Each subdirectory is self-contained: input fixtures, a `build.mjs` script, and its own README. Run any example from the repo root:
 
 ```bash
 node examples/<name>/build.mjs
@@ -27,7 +27,7 @@ Each `build.mjs` calls `build(outputDir, options)`; the full option set:
 - **`jsPath`** {String} — input javascript.
 - **`cssPath`** {String} — input css; minified and written as the canonical output css file.
 - **`cssLinkHref`** {String} — href for a `<link rel="stylesheet">` tag (external stylesheet pattern).
-- **`templates`** {Array} — html/css/link description: `{ name, htmlPath, token, cssPath?, cssLinkHref? }`. Pure-JS and pure-CSS builds pass none. See [the README](../README.md#options-object-optional) for the full API.
+- **`templates`** {Array} — html/css/link description: `{ name, htmlPath, token, cssPath?, cssLinkHref? }`. Pure-JS and pure-CSS builds pass none. See [the API reference](../docs/api.md) for the full API.
 - **`sharedMultiTemplate`** {String} — `"first"` (default) or `"every"`: where shared css/link are embedded across templates.
 - **`terserOptions`**, **`htmlminOptions`**, **`cleancssOptions`** {Object} — per-minifier options.
 - **`minifySkip`** {Boolean} — `true` to skip all minification (debug).

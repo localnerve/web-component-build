@@ -1,6 +1,6 @@
 {
   "name": "@localnerve/web-component-build",
-  "version": "4.1.6",
+  "version": "5.0.0",
   "description": "A library to help build web components",
   "main": "index.js",
   "type": "module",
@@ -57,23 +57,24 @@
     "acorn": "^8.19.2",
     "cheerio": "^1.2.0",
     "clean-css": "^5.3.3",
-    "html-minifier-terser": "^7.2.0",
+    "html-minifier-terser": "^8.0.0",
     "terser": "^5.51.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-n": "^18.6.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "he": "^2.0.0",
     "jsdom": "^31.3.0",
     "tempy": "^3.2.0"
   },
   "overrides": {
     "clean-css": "$clean-css",
-    "minimatch": "^11.0.13",
+    "minimatch": "^11.0.28",
     "cheerio": {
-      "css-what": "^8.1.0"
+      "css-what": "^8.1.0",
+      "parse5": "^8.1.1"
     }
   },
   "funding": [
@@ -87,6 +88,6 @@
     }
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }

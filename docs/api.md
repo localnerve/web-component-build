@@ -136,6 +136,7 @@ const [jsPath, cssPath, htmlPath] =
 - the removed flat `htmlPath` / `jsReplacement` options (v4 migration error)
 - `templates` not an array; invalid `sharedMultiTemplate` value; duplicate resolved html output names
 - a template `token` without a `jsPath`
+- a template `token` with nothing to inject (no `htmlPath`, `cssPath`, or `cssLinkHref`, including shared values)
 - token not found in the javascript source, token outside any string/template literal, token crossing a template `${…}` boundary, overlapping token spans, unparseable javascript source
 
 ## See also

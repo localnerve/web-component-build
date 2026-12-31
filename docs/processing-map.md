@@ -141,4 +141,4 @@ Any build shape combined with the browser helpers (`escapeHtml`, `getTrustedPoli
 
 ### Error cases
 
-The [`bad-input`](../__tests__/fixtures/bad-input/) fixture directory and [`integration.spec.js`](../__tests__/integration.spec.js) cover the validation errors: missing meaningful input, missing `outputDir`, flat v3 options (migration error), non-array `templates`, invalid `sharedMultiTemplate`, token-without-`jsPath`, token not found / outside a literal / crossing `${}` boundaries, and duplicate html output names. See the [Errors section of api.md](./api.md#errors).
+The [`bad-input`](../__tests__/fixtures/bad-input/) fixture directory and [`integration.spec.js`](../__tests__/integration.spec.js) cover the validation errors: missing meaningful input, missing `outputDir`, flat v3 options (migration error), non-array `templates`, invalid `sharedMultiTemplate`, token-without-`jsPath`, token with nothing to inject, token not found / outside a literal / crossing `${}` boundaries, and duplicate html output names. See the [Errors section of api.md](./api.md#errors).

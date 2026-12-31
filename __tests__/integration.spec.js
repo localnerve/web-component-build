@@ -607,6 +607,22 @@ describe('v6.0.1 templates without html', () => {
     );
   });
 
+  test('throws when a token has nothing to inject, before writing anything', async () => {
+    const dir = await tempDir();
+    const jsPath = await writeFile(dir, 'src/component.js', js);
+    const cssPath = await writeFile(dir, 'src/style.css', 'a { color: red; }');
+    const nothing = /Template "(?:template-1|b)" has a token but nothing to inject/;
+    await assert.rejects(build(dir, {
+      jsPath, templates: [{ token: '__A__', cssPath }, { token: '__B__' }]
+    }), nothing);
+    // an override can also turn the shared css off
+    await assert.rejects(build(dir, {
+      jsPath, cssPath, templates: [{ token: '__A__' }, { name: 'b', token: '__B__', cssPath: '' }]
+    }), nothing);
+    assert.deepStrictEqual(await fs.readdir(dir), ['src']);
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
   test('empty css replaces the token with nothing', async () => {
     assert.strictEqual(await buildJs(cssPath => ({ cssPath }), ''), expected('', ''));
   });

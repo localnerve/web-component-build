@@ -29,6 +29,7 @@ Trusted Types enforcement.
 index.js                  # package entry: re-exports build + browser helpers
 lib/
   index.js                # build() — option resolution, templates handling, validation
+  html.js                 # bodyHtml — reduce template html source to its body-level content
   build.js                # WebComponentBuild class — minify/write pipeline, Result getter
   replace.js              # injectTokens/escapeForContext — acorn-based token injection
   log.js                  # colorized logger + deprecationsEnabled (UNUSED since v4 — dead code)
@@ -90,6 +91,9 @@ Requires Node >=22.12.0 (html-minifier-terser 8 constraint; `engines` reflects t
   Single-template fixtures get names `index` (html present) or `template-0`.
 - **Do not add multi-template fixtures** — multi-template scenarios belong in
   `integration.spec.js` with temp files.
+- `test.spec.js` derives expected html with the same parser as the library, so it cannot
+  catch parser mistakes. Cover html edge cases in `integration.spec.js` with literal
+  expected output.
 - Coverage threshold is 95% lines; keep new code paths covered.
 
 ## Lint conventions

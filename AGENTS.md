@@ -73,7 +73,7 @@ Requires Node >=22.12.0 (html-minifier-terser 8 constraint; `engines` reflects t
   overrides are always embedded in their own template.
 - **html minify defaults** (`lib/build.js`): `minifyJS`, `minifyCSS`,
   `collapseWhitespace`, `removeAttributeQuotes`, `removeComments`. When a template has
-  css, `cleancssOptions` is passed through as the html minifier's `minifyCSS`.
+  css, `cleancssOptions` (if supplied) is passed through as the html minifier's `minifyCSS`.
 - **html-minifier-terser 8** normalizes attribute values by default
   (`normalizeAttributeValues: true`) — output bytes can differ from v7 builds; opt out
   via `htmlminOptions.normalizeAttributeValues: false`.

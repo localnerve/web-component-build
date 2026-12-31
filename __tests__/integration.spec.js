@@ -611,3 +611,38 @@ describe('v6.0.1 templates without html', () => {
     assert.strictEqual(await buildJs(cssPath => ({ cssPath }), ''), expected('', ''));
   });
 });
+
+describe('v6.0.1 css found in template html', () => {
+  const html = '<style>p {  color : red; }</style><p style="color : red ;">x</p>';
+
+  async function buildHtml (options) {
+    const dir = await tempDir();
+    try {
+      const cssPath = await writeFile(dir, 'src/style.css', 'a { color: red; }');
+      const htmlPath = await writeFile(dir, 'src/index.html', html);
+      const result = await build(dir, {
+        cssPath, templates: [{ name: 'index', htmlPath }], ...options
+      });
+      return await result.html.index.getHtml();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  const minified = '<style>a{color:red}</style><style>p{color:red}</style><p style=color:red>x</p>';
+
+  test('is minified without cleancssOptions', async () => {
+    assert.strictEqual(await buildHtml(), minified);
+  });
+
+  test('is minified with cleancssOptions', async () => {
+    assert.strictEqual(await buildHtml({ cleancssOptions: { level: 1 } }), minified);
+  });
+
+  test('is left alone when htmlminOptions does not enable minifyCSS', async () => {
+    assert.strictEqual(
+      await buildHtml({ htmlminOptions: { collapseWhitespace: true } }),
+      '<style>a{color:red}</style><style>p {  color : red; }</style><p style="color : red;">x</p>'
+    );
+  });
+});

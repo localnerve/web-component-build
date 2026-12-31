@@ -92,7 +92,7 @@ Defaults:
 }
 ```
 
-> By default, html minification also minifies any css found therein. When a template has css to embed, this build passes `cleancssOptions` through to the html minifier's `minifyCSS` so the inlined `<style>` is minified consistently.
+> By default, html minification also minifies any css found therein. When a template has css to embed and `cleancssOptions` is supplied, this build passes it through to the html minifier's `minifyCSS` so the inlined `<style>` is minified consistently.
 
 #### `cleancssOptions` {Object}
 

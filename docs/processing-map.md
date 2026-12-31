@@ -57,7 +57,7 @@ Conventions used below:
 ### 4. Css + html
 
 - **Input:** `cssPath` + one template with `htmlPath` (no token, no js).
-- **Processing:** minify css; prepend a `<style>` with the minified css to the html; minify the html (with `cleancssOptions` passed through to its `minifyCSS`).
+- **Processing:** minify css; prepend a `<style>` with the minified css to the html; minify the html (with `cleancssOptions`, when supplied, passed through to its `minifyCSS`).
 - **Output:** css file + `result.html[name]`.
 - **Fixture:** [`css-html`](../__tests__/fixtures/css-html/).
 

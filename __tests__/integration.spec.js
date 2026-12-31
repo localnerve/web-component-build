@@ -555,3 +555,52 @@ describe('v6.0.1 html pipeline regressions', () => {
     ]);
   });
 });
+
+describe('v6.0.1 templates without html', () => {
+  const js = 'const a = \'__A__\'; const b = \'__B__\'; console.log(a, b);';
+
+  async function buildJs (options, css = 'a { color: red; }') {
+    const dir = await tempDir();
+    try {
+      const jsPath = await writeFile(dir, 'src/component.js', js);
+      const cssPath = await writeFile(dir, 'src/style.css', css);
+      const result = await build(dir, {
+        jsPath,
+        minifySkip: true,
+        templates: [{ token: '__A__' }, { token: '__B__' }],
+        ...options(cssPath)
+      });
+      return await result.getJs();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  const expected = (a, b) => js.replace('__A__', a).replace('__B__', b);
+
+  test('shared css already embedded: later tokens are replaced with nothing', async () => {
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath })),
+      expected('<style>a { color: red; }</style>', '')
+    );
+  });
+
+  test('shared link already embedded: later tokens are replaced with nothing', async () => {
+    assert.strictEqual(
+      await buildJs(() => ({ cssLinkHref: 'a.css' })),
+      expected('<link href="a.css" rel="stylesheet" />', '')
+    );
+  });
+
+  test('sharedMultiTemplate "every" fills every token', async () => {
+    const style = '<style>a { color: red; }</style>';
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath, sharedMultiTemplate: 'every' })),
+      expected(style, style)
+    );
+  });
+
+  test('empty css replaces the token with nothing', async () => {
+    assert.strictEqual(await buildJs(cssPath => ({ cssPath }), ''), expected('', ''));
+  });
+});

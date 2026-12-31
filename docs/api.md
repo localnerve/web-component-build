@@ -61,7 +61,7 @@ Injection is **syntax-aware** (acorn-based): markup is spliced into the token's 
 
 How **shared** `cssPath`/`cssLinkHref` are embedded across templates.
 
-- `"first"` (default) — shared styles are embedded only in the **first** template that uses them, so several templates of one component placed into a single shadow root do not duplicate the css (later templates carry markup only).
+- `"first"` (default) — shared styles are embedded only in the **first** template that uses them, so several templates of one component placed into a single shadow root do not duplicate the css (later templates carry markup only). A later template with no `htmlPath` has nothing left to embed, so its token is replaced with an empty string.
 - `"every"` — shared styles are embedded in **each** template's output, keeping every html self-contained (needed when a template may ship alone, e.g. per-state SSR or standalone fragments).
 
 Per-template `cssPath`/`cssLinkHref` overrides are always embedded in their own template, in either mode. Any other value throws.

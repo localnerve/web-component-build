@@ -465,3 +465,200 @@ describe('v6.0.0 node-html-parser html contract', () => {
   });
 });
 
+describe('v6.0.1 html pipeline regressions', () => {
+  // Expected values are literals on purpose: deriving them with the same parser
+  // the library uses would hide parser mistakes.
+
+  async function buildHtml (source, options = {}) {
+    const dir = await tempDir();
+    try {
+      const htmlPath = await writeFile(dir, 'src/index.html', source);
+      const result = await build(dir, {
+        templates: [{ name: 'index', htmlPath }], ...options
+      });
+      return await result.html.index.getHtml();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  function cases (list, options) {
+    for (const [name, source, expected] of list) {
+      test(name, async () => {
+        assert.strictEqual(await buildHtml(source, options), expected);
+      });
+    }
+  }
+
+  describe('elements with missing end tags are kept', () => {
+    cases([
+      ['open at end of source', '<html><body><p class="q">x', '<p class=q>x</p>'],
+      ['last list item', '<ul><li class="z">a', '<ul><li class=z>a</li></ul>'],
+      ['closed by parent end tag', '<body><div><span class="s">x</div><p>y</p></body>',
+        '<div><span class=s>x</span></div><p>y</p>'],
+      ['nested same-name elements', '<body><div class="a"><div class="b">x</div></body>',
+        '<div class=a><div class=b>x</div></div>'],
+      ['inside pre', '<div><pre><b class="x">b</div>', '<div><pre><b class=x>b</b></pre></div>']
+    ]);
+  });
+
+  describe('comments follow the minifier options', () => {
+    cases([
+      ['plain comments are removed by default', '<body><!-- c --><p>x</p></body>', '<p>x</p>'],
+      ['license comments are kept', '<body><!--! c --><p>x</p></body>', '<!--! c --><p>x</p>'],
+      ['conditional comments are kept', '<body><!--[if IE]><p>i</p><![endif]--><p>x</p></body>',
+        '<!--[if IE]><p>i</p><![endif]--><p>x</p>'],
+      ['htmlmin:ignore protects its content',
+        '<body><!-- htmlmin:ignore --><p class="a">  x   y </p><!-- htmlmin:ignore --></body>',
+        '<p class="a">  x   y </p>']
+    ]);
+    cases([
+      ['comments are kept without removeComments', '<body><p>a<!-- c --></p></body>', '<p>a<!-- c --></p>']
+    ], { htmlminOptions: { collapseWhitespace: true } });
+    cases([
+      ['comments are kept with minifySkip', '<body><!-- c --><p>x</p></body>', '<!-- c --><p>x</p>']
+    ], { minifySkip: true });
+  });
+
+  describe('literal "<" in text is escaped', () => {
+    cases([
+      ['paragraph', '<p>1 < 2</p>', '<p>1 &lt; 2</p>'],
+      ['pre', '<pre>1 < 2 <b>b</b></pre>', '<pre>1 &lt; 2 <b>b</b></pre>'],
+      ['textarea', '<div><textarea>a <b> c</textarea></div>', '<div><textarea>a &lt;b> c</textarea></div>'],
+      ['svg title', '<svg><title>1 < 2</title></svg>', '<svg><title>1 &lt; 2</title></svg>'],
+      ['svg cdata', '<svg><text><![CDATA[a<b & c]]></text></svg>', '<svg><text>a&lt;b &amp; c</text></svg>']
+    ], { minifySkip: true });
+    cases([
+      ['does not throw when minified', '<p>1 < 2</p>', '<p>1 &lt; 2</p>'],
+      ['script content is untouched', '<body><script>a<2&&b()</script></body>', '<script>a<2&&b()</script>'],
+      ['template delimiters are untouched', '<p><%= a %></p>', '<p><%= a %></p>']
+    ]);
+  });
+
+  describe('documents are reduced to their body-level content', () => {
+    cases([
+      ['content after body', '<html><body><p>x</p></body><script>s()</script></html>',
+        '<p>x</p><script>s()</script>'],
+      ['content after html', '<html><body><p>x</p></body></html><div>y</div>', '<p>x</p><div>y</div>'],
+      ['text after body', '<body>x</body>tail', 'xtail'],
+      ['content before body', '<html><div>z</div><body><p>x</p></body></html>', '<div>z</div><p>x</p>'],
+      ['metadata before body is dropped', '<html><style>p{}</style><body><p>x</p></body></html>', '<p>x</p>'],
+      ['body in a head with no end tag', '<html><head><title>t</title><body><p>x</p></body></html>', '<p>x</p>'],
+      ['no body, head has no end tag', '<!doctype html><html><head><title>t</title><p>x</p></html>', '<p>x</p>'],
+      ['no body or head', '<html><title>t</title><style>p{color:red}</style><p>x</p></html>',
+        '<style>p{color:red}</style><p>x</p>'],
+      ['comments around the body are dropped', '<!--! a --><html><body>x</body><!--! b --></html>', 'x'],
+      ['comments with no body are kept', '<html><p>a</p><!--! c --><p>b</p></html>', '<p>a</p><!--! c --><p>b</p>'],
+      ['body nested in a template is not the document body',
+        '<div><template><body><p>x</p></body></template></div>',
+        '<div><template><body><p>x</p></body></template></div>']
+    ]);
+  });
+});
+
+describe('v6.0.1 templates without html', () => {
+  const js = 'const a = \'__A__\'; const b = \'__B__\'; console.log(a, b);';
+
+  async function buildJs (options, css = 'a { color: red; }') {
+    const dir = await tempDir();
+    try {
+      const jsPath = await writeFile(dir, 'src/component.js', js);
+      const cssPath = await writeFile(dir, 'src/style.css', css);
+      const result = await build(dir, {
+        jsPath,
+        minifySkip: true,
+        templates: [{ token: '__A__' }, { token: '__B__' }],
+        ...options(cssPath)
+      });
+      return await result.getJs();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  const expected = (a, b) => js.replace('__A__', a).replace('__B__', b);
+
+  test('shared css already embedded: later tokens are replaced with nothing', async () => {
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath })),
+      expected('<style>a { color: red; }</style>', '')
+    );
+  });
+
+  test('shared link already embedded: later tokens are replaced with nothing', async () => {
+    assert.strictEqual(
+      await buildJs(() => ({ cssLinkHref: 'a.css' })),
+      expected('<link href="a.css" rel="stylesheet" />', '')
+    );
+  });
+
+  test('css and link are both embedded, link first', async () => {
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath, cssLinkHref: 'a.css' })),
+      expected('<link href="a.css" rel="stylesheet" /><style>a { color: red; }</style>', '')
+    );
+  });
+
+  test('sharedMultiTemplate "every" fills every token', async () => {
+    const style = '<style>a { color: red; }</style>';
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath, sharedMultiTemplate: 'every' })),
+      expected(style, style)
+    );
+  });
+
+  test('throws when a token has nothing to inject, before writing anything', async () => {
+    const dir = await tempDir();
+    const jsPath = await writeFile(dir, 'src/component.js', js);
+    const cssPath = await writeFile(dir, 'src/style.css', 'a { color: red; }');
+    const nothing = /Template "(?:template-1|b)" has a token but nothing to inject/;
+    await assert.rejects(build(dir, {
+      jsPath, templates: [{ token: '__A__', cssPath }, { token: '__B__' }]
+    }), nothing);
+    // an override can also turn the shared css off
+    await assert.rejects(build(dir, {
+      jsPath, cssPath, templates: [{ token: '__A__' }, { name: 'b', token: '__B__', cssPath: '' }]
+    }), nothing);
+    assert.deepStrictEqual(await fs.readdir(dir), ['src']);
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  test('empty css replaces the token with nothing', async () => {
+    assert.strictEqual(await buildJs(cssPath => ({ cssPath }), ''), expected('', ''));
+  });
+});
+
+describe('v6.0.1 css found in template html', () => {
+  const html = '<style>p {  color : red; }</style><p style="color : red ;">x</p>';
+
+  async function buildHtml (options) {
+    const dir = await tempDir();
+    try {
+      const cssPath = await writeFile(dir, 'src/style.css', 'a { color: red; }');
+      const htmlPath = await writeFile(dir, 'src/index.html', html);
+      const result = await build(dir, {
+        cssPath, templates: [{ name: 'index', htmlPath }], ...options
+      });
+      return await result.html.index.getHtml();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  const minified = '<style>a{color:red}</style><style>p{color:red}</style><p style=color:red>x</p>';
+
+  test('is minified without cleancssOptions', async () => {
+    assert.strictEqual(await buildHtml(), minified);
+  });
+
+  test('is minified with cleancssOptions', async () => {
+    assert.strictEqual(await buildHtml({ cleancssOptions: { level: 1 } }), minified);
+  });
+
+  test('is left alone when htmlminOptions does not enable minifyCSS', async () => {
+    assert.strictEqual(
+      await buildHtml({ htmlminOptions: { collapseWhitespace: true } }),
+      '<style>a{color:red}</style><style>p {  color : red; }</style><p style="color : red;">x</p>'
+    );
+  });
+});

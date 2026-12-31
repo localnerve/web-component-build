@@ -41,7 +41,7 @@ Full path to the input css file. Minified with `cleancssOptions` and written to 
 
 #### `cssLinkHref` {String}
 
-Href of a stylesheet resource to reference from the component instead of (or in addition to) inlining css. Wrapped in a `<link rel="stylesheet" href="…">` tag and prepended to each template's html (same `sharedMultiTemplate` rules), or injected into a token when no template html exists. The href is interpolated verbatim — keep it author-controlled.
+Href of a stylesheet resource to reference from the component instead of (or in addition to) inlining css. Wrapped in a `<link rel="stylesheet" href="…">` tag and prepended to each template's html (same `sharedMultiTemplate` rules), or injected into a token when no template html exists (ahead of the `<style>`, when there is also css). The href is interpolated verbatim — keep it author-controlled.
 
 #### `templates` {Array}
 
@@ -61,7 +61,7 @@ Injection is **syntax-aware** (acorn-based): markup is spliced into the token's 
 
 How **shared** `cssPath`/`cssLinkHref` are embedded across templates.
 
-- `"first"` (default) — shared styles are embedded only in the **first** template that uses them, so several templates of one component placed into a single shadow root do not duplicate the css (later templates carry markup only).
+- `"first"` (default) — shared styles are embedded only in the **first** template that uses them, so several templates of one component placed into a single shadow root do not duplicate the css (later templates carry markup only). A later template with no `htmlPath` has nothing left to embed, so its token is replaced with an empty string.
 - `"every"` — shared styles are embedded in **each** template's output, keeping every html self-contained (needed when a template may ship alone, e.g. per-state SSR or standalone fragments).
 
 Per-template `cssPath`/`cssLinkHref` overrides are always embedded in their own template, in either mode. Any other value throws.
@@ -92,7 +92,7 @@ Defaults:
 }
 ```
 
-> By default, html minification also minifies any css found therein. When a template has css to embed, this build passes `cleancssOptions` through to the html minifier's `minifyCSS` so the inlined `<style>` is minified consistently.
+> By default, html minification also minifies any css found therein. When a template has css to embed and `cleancssOptions` is supplied, this build passes it through to the html minifier's `minifyCSS` so the inlined `<style>` is minified consistently.
 
 #### `cleancssOptions` {Object}
 
@@ -136,6 +136,7 @@ const [jsPath, cssPath, htmlPath] =
 - the removed flat `htmlPath` / `jsReplacement` options (v4 migration error)
 - `templates` not an array; invalid `sharedMultiTemplate` value; duplicate resolved html output names
 - a template `token` without a `jsPath`
+- a template `token` with nothing to inject (no `htmlPath`, `cssPath`, or `cssLinkHref`, including shared values)
 - token not found in the javascript source, token outside any string/template literal, token crossing a template `${…}` boundary, overlapping token spans, unparseable javascript source
 
 ## See also

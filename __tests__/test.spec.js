@@ -23,7 +23,8 @@ const thisDir = import.meta.dirname;
 /**
  * The container node whose innerHTML becomes the expected html output: the real
  * <body>, an <html> without a <body> (head removed), or the fragment root.
- * Mirrors lib/index.js bodyContainer; kept independent on purpose.
+ * Only valid for the well-formed html in fixtures/. It shares a parser with the
+ * library, so edge cases belong in integration.spec.js with literal expectations.
  *
  * @param {String} html - html source text.
  * @returns {HTMLElement} the container node.
@@ -198,7 +199,6 @@ async function makeSpecs (fixtures, outputDirBase) {
           body.prepend(`<style>${spec.output.css}</style>`);
         }
         if (linkHref) {
-          // mirrors the lib's no-slash fragment (nhp would keep " />" as " >")
           body.prepend(`<link href="${linkHref}" rel="stylesheet">`);
         }
         spec.output.html = await fixture.minifiers.html(body.innerHTML);

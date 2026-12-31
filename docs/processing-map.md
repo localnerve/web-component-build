@@ -18,6 +18,7 @@ Every meaningful combination of inputs, what the build does with it, and what co
 | 10 | javascript, html | minify html, merge into javascript, minify javascript | html, javascript | `js-html` |
 | 11 | javascript, html, cssHref | prepend link tag to html, minify html, merge into javascript, minify javascript | html, javascript | `js-html-link` |
 | 12 | javascript, cssHref | add link tag to javascript, minify javascript | javascript | `js-link` |
+| 13 | javascript, css, cssHref | minify css, merge link tag and style tag into javascript, minify javascript | css, javascript | `integration.spec.js` |
 
 > By default, html minification also minifies any css found therein.
 
@@ -56,7 +57,7 @@ Conventions used below:
 ### 4. Css + html
 
 - **Input:** `cssPath` + one template with `htmlPath` (no token, no js).
-- **Processing:** minify css; prepend a `<style>` with the minified css to the html; minify the html (with `cleancssOptions` passed through to its `minifyCSS`).
+- **Processing:** minify css; prepend a `<style>` with the minified css to the html; minify the html (with `cleancssOptions`, when supplied, passed through to its `minifyCSS`).
 - **Output:** css file + `result.html[name]`.
 - **Fixture:** [`css-html`](../__tests__/fixtures/css-html/).
 
@@ -117,6 +118,13 @@ Conventions used below:
 - **Output:** minified js only.
 - **Fixture:** [`js-link`](../__tests__/fixtures/js-link/).
 
+### 13. Javascript + css + cssHref (no html file)
+
+- **Input:** `jsPath` + `cssPath` + `cssLinkHref` + template without `htmlPath`.
+- **Processing:** minify css → inject `<link>` followed by `<style>` at the token → minify js.
+- **Output:** minified js + canonical css file.
+- **Test:** [`integration.spec.js`](../__tests__/integration.spec.js).
+
 ## Cross-cutting cases
 
 ### Multiple templates
@@ -133,4 +141,4 @@ Any build shape combined with the browser helpers (`escapeHtml`, `getTrustedPoli
 
 ### Error cases
 
-The [`bad-input`](../__tests__/fixtures/bad-input/) fixture directory and [`integration.spec.js`](../__tests__/integration.spec.js) cover the validation errors: missing meaningful input, missing `outputDir`, flat v3 options (migration error), non-array `templates`, invalid `sharedMultiTemplate`, token-without-`jsPath`, token not found / outside a literal / crossing `${}` boundaries, and duplicate html output names. See the [Errors section of api.md](./api.md#errors).
+The [`bad-input`](../__tests__/fixtures/bad-input/) fixture directory and [`integration.spec.js`](../__tests__/integration.spec.js) cover the validation errors: missing meaningful input, missing `outputDir`, flat v3 options (migration error), non-array `templates`, invalid `sharedMultiTemplate`, token-without-`jsPath`, token with nothing to inject, token not found / outside a literal / crossing `${}` boundaries, and duplicate html output names. See the [Errors section of api.md](./api.md#errors).

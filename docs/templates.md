@@ -69,6 +69,7 @@ The injector throws when:
 ## Errors and validation
 
 - A `token` with no `jsPath` throws — there is nowhere to inject.
+- A `token` on a template with no html, css, or link (its own or shared) throws — there is nothing to inject.
 - Duplicate resolved html output names throw (previously they silently overwrote each other).
 - `templates` must be an array; `sharedMultiTemplate` must be `"first"` or `"every"`.
 - The flat `htmlPath` / `jsReplacement` options were removed in v4.0.0 and throw a migration error.

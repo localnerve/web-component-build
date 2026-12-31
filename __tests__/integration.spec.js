@@ -393,3 +393,75 @@ describe('v4.0.0 validation and error paths', () => {
   });
 });
 
+describe('v6.0.0 node-html-parser html contract', () => {
+  // The html pipeline serializes through node-html-parser instead of cheerio.
+  // These cases pin the observable contract; minifySkip keeps output byte-exact.
+
+  test('self-closing custom element stays empty and does not nest following siblings', async () => {
+    const dir = await tempDir();
+    const htmlPath = await writeFile(dir, 'index.html', '<body><my-el/><p>after</p></body>');
+    const result = await build(dir, {
+      templates: [{ name: 'index', htmlPath }],
+      minifySkip: true
+    });
+    const html = await result.html.index.getHtml();
+    assert.strictEqual(html, '<my-el></my-el><p>after</p>');
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  test('fragment input (no html/body) round-trips with shared css prepended', async () => {
+    const dir = await tempDir();
+    const cssPath = await writeFile(dir, 'style.css', 'p { color: red; }');
+    const htmlPath = await writeFile(dir, 'index.html', '<p>hi</p>');
+    const result = await build(dir, {
+      cssPath,
+      templates: [{ name: 'index', htmlPath }]
+    });
+    const html = await result.html.index.getHtml();
+    assert.strictEqual(html, '<style>p{color:red}</style><p>hi</p>');
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  test('html without body keeps body-level content and drops head', async () => {
+    const dir = await tempDir();
+    const htmlPath = await writeFile(
+      dir, 'index.html', '<html><head><title>t</title></head><p>x</p></html>'
+    );
+    const result = await build(dir, {
+      templates: [{ name: 'index', htmlPath }],
+      minifySkip: true
+    });
+    const html = await result.html.index.getHtml();
+    assert.strictEqual(html, '<p>x</p>');
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  test('valueless attributes and named entities are preserved as written', async () => {
+    const dir = await tempDir();
+    const htmlPath = await writeFile(
+      dir, 'index.html', '<body><input data-label><p>a &mdash; b</p></body>'
+    );
+    const result = await build(dir, {
+      templates: [{ name: 'index', htmlPath }],
+      minifySkip: true
+    });
+    const html = await result.html.index.getHtml();
+    assert.strictEqual(html, '<input data-label><p>a &mdash; b</p>');
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  test('template element contents are preserved', async () => {
+    const dir = await tempDir();
+    const htmlPath = await writeFile(
+      dir, 'index.html', '<body><template><p id="t">x</p></template></body>'
+    );
+    const result = await build(dir, {
+      templates: [{ name: 'index', htmlPath }],
+      minifySkip: true
+    });
+    const html = await result.html.index.getHtml();
+    assert.strictEqual(html, '<template><p id="t">x</p></template>');
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+});
+

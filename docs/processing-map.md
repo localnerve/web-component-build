@@ -18,6 +18,7 @@ Every meaningful combination of inputs, what the build does with it, and what co
 | 10 | javascript, html | minify html, merge into javascript, minify javascript | html, javascript | `js-html` |
 | 11 | javascript, html, cssHref | prepend link tag to html, minify html, merge into javascript, minify javascript | html, javascript | `js-html-link` |
 | 12 | javascript, cssHref | add link tag to javascript, minify javascript | javascript | `js-link` |
+| 13 | javascript, css, cssHref | minify css, merge link tag and style tag into javascript, minify javascript | css, javascript | `integration.spec.js` |
 
 > By default, html minification also minifies any css found therein.
 
@@ -116,6 +117,13 @@ Conventions used below:
 - **Processing:** add the `<link>` tag payload at the token → minify js.
 - **Output:** minified js only.
 - **Fixture:** [`js-link`](../__tests__/fixtures/js-link/).
+
+### 13. Javascript + css + cssHref (no html file)
+
+- **Input:** `jsPath` + `cssPath` + `cssLinkHref` + template without `htmlPath`.
+- **Processing:** minify css → inject `<link>` followed by `<style>` at the token → minify js.
+- **Output:** minified js + canonical css file.
+- **Test:** [`integration.spec.js`](../__tests__/integration.spec.js).
 
 ## Cross-cutting cases
 

@@ -592,6 +592,13 @@ describe('v6.0.1 templates without html', () => {
     );
   });
 
+  test('css and link are both embedded, link first', async () => {
+    assert.strictEqual(
+      await buildJs(cssPath => ({ cssPath, cssLinkHref: 'a.css' })),
+      expected('<link href="a.css" rel="stylesheet" /><style>a { color: red; }</style>', '')
+    );
+  });
+
   test('sharedMultiTemplate "every" fills every token', async () => {
     const style = '<style>a { color: red; }</style>';
     assert.strictEqual(

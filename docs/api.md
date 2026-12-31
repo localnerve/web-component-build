@@ -41,7 +41,7 @@ Full path to the input css file. Minified with `cleancssOptions` and written to 
 
 #### `cssLinkHref` {String}
 
-Href of a stylesheet resource to reference from the component instead of (or in addition to) inlining css. Wrapped in a `<link rel="stylesheet" href="…">` tag and prepended to each template's html (same `sharedMultiTemplate` rules), or injected into a token when no template html exists. The href is interpolated verbatim — keep it author-controlled.
+Href of a stylesheet resource to reference from the component instead of (or in addition to) inlining css. Wrapped in a `<link rel="stylesheet" href="…">` tag and prepended to each template's html (same `sharedMultiTemplate` rules), or injected into a token when no template html exists (ahead of the `<style>`, when there is also css). The href is interpolated verbatim — keep it author-controlled.
 
 #### `templates` {Array}
 

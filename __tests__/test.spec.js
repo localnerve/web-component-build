@@ -11,7 +11,7 @@ import * as fs from 'node:fs/promises';
 import CleanCss from 'clean-css';
 import { minify as minifyHtml } from 'html-minifier-terser';
 import { minify as minifyJs } from 'terser';
-import * as cheerio from 'cheerio';
+import { parse } from 'node-html-parser';
 import { temporaryDirectory } from 'tempy';
 import { start as jsdomStart, stop as jsdomStop } from './jsdom.js';
 import { build, escapeHtml, trustedHtml, getTrustedPolicy } from '../index.js';
@@ -19,6 +19,28 @@ import { injectTokens } from '../lib/replace.js';
 
 const jsReplacementToken = '__JS_REPLACEMENT__';
 const thisDir = import.meta.dirname;
+
+/**
+ * The container node whose innerHTML becomes the expected html output: the real
+ * <body>, an <html> without a <body> (head removed), or the fragment root.
+ * Mirrors lib/index.js bodyContainer; kept independent on purpose.
+ *
+ * @param {String} html - html source text.
+ * @returns {HTMLElement} the container node.
+ */
+function bodyContainer (html) {
+  const root = parse(html);
+  const body = root.querySelector('body');
+  if (body) {
+    return body;
+  }
+  const htmlEl = root.querySelector('html');
+  if (htmlEl) {
+    htmlEl.querySelector('head')?.remove();
+    return htmlEl;
+  }
+  return root;
+}
 
 /**
  * Load the fixtures into structures:
@@ -171,14 +193,15 @@ async function makeSpecs (fixtures, outputDirBase) {
       spec.output.htmlName = htmlName;
 
       if (hasHtmlFixture) {
-        const $ = cheerio.load(fixture.html.fileContent);
+        const body = bodyContainer(fixture.html.fileContent);
         if (spec.output.css) {
-          $('body').prepend(`<style>${spec.output.css}</style>`);
+          body.prepend(`<style>${spec.output.css}</style>`);
         }
-        if (link) {
-          $('body').prepend(link);
+        if (linkHref) {
+          // mirrors the lib's no-slash fragment (nhp would keep " />" as " >")
+          body.prepend(`<link href="${linkHref}" rel="stylesheet">`);
         }
-        spec.output.html = await fixture.minifiers.html($('body').html());
+        spec.output.html = await fixture.minifiers.html(body.innerHTML);
         spec.output.htmlPath = path.join(outputDir, `${htmlName}.html`);
       }
 

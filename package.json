@@ -1,6 +1,6 @@
 {
   "name": "@localnerve/web-component-build",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "A library to help build web components",
   "main": "index.js",
   "type": "module",
@@ -55,9 +55,9 @@
   "homepage": "https://github.com/localnerve/web-component-build#readme",
   "dependencies": {
     "acorn": "^8.19.2",
-    "cheerio": "^1.2.0",
     "clean-css": "^5.3.3",
     "html-minifier-terser": "^8.0.0",
+    "node-html-parser": "^9.1.0",
     "terser": "^5.51.4"
   },
   "devDependencies": {
@@ -71,11 +71,7 @@
   },
   "overrides": {
     "clean-css": "$clean-css",
-    "minimatch": "^11.0.28",
-    "cheerio": {
-      "css-what": "^8.1.0",
-      "parse5": "^8.1.1"
-    }
+    "minimatch": "^11.0.28"
   },
   "funding": [
     {
